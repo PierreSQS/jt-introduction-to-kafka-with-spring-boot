@@ -1,6 +1,8 @@
 package dev.lydtech.dispatch.handler;
 
+import dev.lydtech.dispatch.message.OrderCreated;
 import dev.lydtech.dispatch.service.DispatchService;
+import dev.lydtech.dispatch.util.TestEventData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +26,8 @@ class OrderCreatedHandlerTest {
 
 	@Test
 	void listen() {
-		handler.listen("payload");
-		verify(dispatchServiceMock, times(1)).process("payload");
+		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+		handler.listen(orderCreated);
+		verify(dispatchServiceMock, times(1)).process(orderCreated);
 	}
 }

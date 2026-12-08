@@ -1,5 +1,7 @@
 package dev.lydtech.dispatch.service;
 
+import dev.lydtech.dispatch.message.OrderCreated;
+import dev.lydtech.dispatch.util.TestEventData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -19,6 +21,7 @@ class DispatchServiceTest {
 	@Disabled("not implemented at Chap27")
 	@Test
 	void process() {
-		service.process("payload");
+		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+		service.process(orderCreated);
 	}
 }
