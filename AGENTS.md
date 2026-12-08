@@ -44,6 +44,19 @@ IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
   `default-testCompile`. Keep the two executions identical: when they differ, IntelliJ splits main and test
   into two modules.
 
+## Testing
+
+- **Always use AssertJ `assertThat`**, never JUnit's `assertEquals` / `assertTrue` / `assertThrows`.
+- Assert exceptions with `assertThatThrownBy(...)` (or `assertThatExceptionOfType(...)`), **including the message**
+  when the exception carries one, not only the type.
+- Surefire runs `*Test` / `*Tests` during `test`. Failsafe (`*IT`, during `verify`) is **not configured yet**:
+  an `*IT` class would not run until the plugin is added to the pom.
+- Boot 4 no longer initializes Mockito `@Captor` fields: a test class using captors also needs
+  `@ExtendWith(MockitoExtension.class)`.
+- Boot 4 splits its test support into modules, so test annotations live in new packages: let the IDE resolve
+  the imports rather than guessing them.
+- A test that needs Docker (e.g. Testcontainers) must **fail** when Docker is missing, never be skipped.
+
 ## Branches
 
 - One branch per lecture, named after the course branch plus the Spring Boot version: `<index>-<name>-sbNNN`
