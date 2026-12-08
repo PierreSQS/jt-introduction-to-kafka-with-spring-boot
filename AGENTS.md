@@ -1,0 +1,70 @@
+# Repository guide
+
+Guidance for Claude Code and Codex when working on this repository. Codex reads this file
+directly; Claude Code reads it through the `@AGENTS.md` import in `CLAUDE.md`.
+
+## Project at a glance
+
+Personal lab repository for John Thompson's Udemy course *Introduction to Kafka with Spring Boot*.
+The course code comes from Lydtech Consulting (original repository: `lydtechconsulting/introduction-to-kafka-with-spring-boot`).
+The application is `dispatch`, a message-driven service that consumes and produces Kafka messages.
+
+| Area | Reference |
+|---|---|
+| Runtime | Java 25, Spring Boot 4.2.0 (`spring-boot-starter-kafka`, `spring-boot-starter-kafka-test`) |
+| Build | Maven wrapper 3.3.4 (`only-script`), Maven 3.10.2 |
+| Libraries | Lombok, declared as annotation processor |
+| Root package | `dev.lydtech.dispatch` |
+| Entry point | `DispatchApplication` |
+
+The repository is an old clone (course branches up to Spring Boot 3.5) being moved to Spring Boot 4.2.0,
+starting with branch `01-initial-sb420`. Older branches (`-sb313` ... `-sb354`) still target Java 17/21.
+
+## Build and test
+
+Use JDK 25 (`JAVA_HOME`) and the wrapper. Commands below are for Git Bash; use `mvnw.cmd` in cmd/PowerShell.
+
+| Task | Command |
+|---|---|
+| Full build (compile, tests, jar) | `./mvnw clean verify` |
+| Unit tests only | `./mvnw test` |
+| One test class | `./mvnw test -Dtest=DispatchApplicationTests` |
+| One test method | `./mvnw test -Dtest=DispatchApplicationTests#contextLoads` |
+| Run the application | `./mvnw spring-boot:run` |
+
+No linter or formatter is configured. There is no CI for now: the old Java 17 workflow was removed;
+a new one will be written later.
+
+**IntelliJ:** the project SDK lives in the git-ignored `.idea/` and is not updated by the pom. If a build is red in
+IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
+
+## Build configuration to preserve
+
+- `maven-compiler-plugin` declares Lombok in `annotationProcessorPaths` in both `default-compile` and
+  `default-testCompile`. Keep the two executions identical: when they differ, IntelliJ splits main and test
+  into two modules.
+
+## Branches
+
+- One branch per lecture, named after the course branch plus the Spring Boot version: `<index>-<name>-sbNNN`
+  (e.g. `01-initial-sb420`). The leading number is the course's branch index, **not** the Udemy chapter number.
+- Each lesson branch starts from the tip of the previous one. Branches are never merged into `main`; no pull requests.
+- `-jt-` in a name = restarted from the original course branch; `-bkup` = local safety copy, never pushed;
+  `-revisit` = copy to redo or experiment.
+- The original course branches are mirrored on `origin` without suffix (`origin/01-initial`, `origin/02-consume`, ...).
+- Branch `notes` is an orphan branch holding notes only, never code. It is opened in the worktree
+  `../_worktrees/kafka-with-spring-boot-notes`; every worktree goes under `../_worktrees/`.
+
+## Commits
+
+Every commit starts with the Udemy lecture instead of `feat:`/`chore:`:
+
+| Prefix | When |
+|---|---|
+| `Sec05_Chap25:` | what the lecture itself asks for |
+| `Sec05_Chap25-X:` | our own additions: upgrades, cleanups, docs, tooling |
+| `SecNN_AssnNN:` | assignment lectures |
+| `...-NOK:` | tests knowingly red, or a known bug with green tests |
+
+The section and chapter come from the Udemy course list, which may renumber lectures: confirm them with the
+user before committing.
