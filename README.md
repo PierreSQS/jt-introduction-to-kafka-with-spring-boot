@@ -21,4 +21,4 @@ while following John Thompson's *Introduction to Kafka with Spring Boot* course 
 
 | Topic | Note |
 |---|---|
-| Working with Claude Code | [docs/travailler-avec-claude-code.md](docs/travailler-avec-claude-code.md) - `/import`: bring Codex's tools into Claude Code |
+| Working with Claude Code | [docs/travailler-avec-claude-code.md](docs/travailler-avec-claude-code.md) - who reads `AGENTS.md` / `.claude/rules`, Codex's 32 KiB budget, `/import` |
