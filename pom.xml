@@ -15,6 +15,11 @@
 	<description>Introduction to Kafka with Spring Boot</description>
 	<properties>
 		<java.version>25</java.version>
+		<!-- JVM arguments of the test JVM: load Mockito as an agent up front, since self-attaching is on its way out
+		     in newer JDKs; -Xshare:off turns off class data sharing, which the agent on the bootstrap classpath makes
+		     unusable anyway, and silences the JVM warning about it.
+		     ${org.mockito:mockito-core:jar} is set by the dependency:properties goal. -->
+		<test.jvm.argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</test.jvm.argLine>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -39,6 +44,25 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<!-- exposes each dependency's jar path as ${groupId:artifactId:type} -->
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>${test.jvm.argLine}</argLine>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
