@@ -19,6 +19,6 @@ while following John Thompson's *Introduction to Kafka with Spring Boot* course 
 
 ## Notes
 
-| Lecture | Note |
+| Topic | Note |
 |---|---|
-| *(none yet)* | |
+| Working with Claude Code | [docs/travailler-avec-claude-code.md](docs/travailler-avec-claude-code.md) - `/import`: bring Codex's tools into Claude Code |
