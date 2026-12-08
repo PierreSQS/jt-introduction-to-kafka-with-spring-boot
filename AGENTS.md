@@ -20,6 +20,9 @@ The application is `dispatch`, a message-driven service that consumes and produc
 The repository is an old clone (course branches up to Spring Boot 3.5) being moved to Spring Boot 4.2.0,
 starting with branch `01-initial-sb420`. Older branches (`-sb313` ... `-sb354`) still target Java 17/21.
 
+**Open work** is tracked in the GitHub issues of `PierreSQS/jt-introduction-to-kafka-with-spring-boot`
+(`gh issue list`): include the open ones in any status report.
+
 ## Build and test
 
 Use JDK 25 (`JAVA_HOME`) and the wrapper. Commands below are for Git Bash; use `mvnw.cmd` in cmd/PowerShell.
