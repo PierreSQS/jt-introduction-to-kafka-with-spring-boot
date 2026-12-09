@@ -17,10 +17,12 @@ public class OrderCreatedHandler {
 
 	private final DispatchService dispatchService;
 
+	// Use the listener container factory declared in DispatchConfiguration.
 	@KafkaListener(
 			id = "orderConsumerClient",
 			topics = "order.created",
-			groupId = "dispatch.order.created.consumer"
+			groupId = "dispatch.order.created.consumer",
+			containerFactory = "kafkaListenerContainerFactory"
 	)
 	public void listen(OrderCreated orderCreated) {
 		log.info("Received message: payload: {}", orderCreated);
