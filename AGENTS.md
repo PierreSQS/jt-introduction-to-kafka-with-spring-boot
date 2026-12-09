@@ -84,3 +84,11 @@ Every commit starts with the Udemy lecture instead of `feat:`/`chore:`:
 
 The section and chapter come from the Udemy course list, which may renumber lectures: confirm them with the
 user before committing.
+
+- **Subject**: why the commit exists, in a few plain words, not the list of changes.
+- **Body**: optional, 2-3 lines at most. Longer explanations go into a GitHub commit comment.
+- **Trailer**: when an assistant runs the commit, include a `Co-authored-by: <assistant>` trailer by default,
+  naming the assistant that committed. If the user asks to omit it, honor that request without asking for a reason.
+- **Java header**: every Java file created or changed has one ` * Modified by Pierrot on DD-MM-YYYY` line (today's date)
+  in its class Javadoc: update the date if the line exists, otherwise add it (create the Javadoc if needed).
+  A `Created by` line stays as it is: the `Modified by` line goes below it.
