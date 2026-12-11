@@ -27,6 +27,9 @@ starting with branch `01-initial-sb420`. Older branches (`-sb313` ... `-sb354`) 
 
 Use JDK 25 (`JAVA_HOME`) and the wrapper. Commands below are for Git Bash; use `mvnw.cmd` in cmd/PowerShell.
 
+**Shell:** run commands through Git Bash as a login shell (`bash -lc "<command>"`): JDK 25 comes from `~/.bashrc`.
+Do not use `--noprofile` / `--norc`, and do not rely on PowerShell, whose `JAVA_HOME` points to an older JDK.
+
 | Task | Command |
 |---|---|
 | Full build (compile, tests, jar) | `./mvnw clean verify` |
