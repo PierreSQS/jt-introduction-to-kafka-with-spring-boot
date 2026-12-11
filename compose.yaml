@@ -24,6 +24,10 @@ services:
       KAFKA_LOG_DIRS: /var/lib/kafka/data
     volumes:
       - kafka-data:/var/lib/kafka/data
+    tmpfs:
+      # Folders the image declares as volumes but we do not use: kept in memory, so no anonymous volume.
+      - /etc/kafka/secrets
+      - /mnt/shared/config
 
   kafka-ui:
     # Web dashboard to browse topics and messages: http://localhost:8081
