@@ -11,7 +11,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * Modified by Pierrot on 08-12-2026
+ * Modified by Pierrot on 12-12-2026
  */
 class OrderCreatedHandlerTest {
 
@@ -25,7 +25,7 @@ class OrderCreatedHandlerTest {
 	}
 
 	@Test
-	void listen() {
+	void listen() throws Exception {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 		handler.listen(orderCreated);
 		verify(dispatchServiceMock, times(1)).process(orderCreated);

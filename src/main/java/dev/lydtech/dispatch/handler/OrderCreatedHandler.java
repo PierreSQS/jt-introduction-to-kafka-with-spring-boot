@@ -8,7 +8,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Modified by Pierrot on 08-12-2026
+ * Modified by Pierrot on 12-12-2026
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -24,7 +24,7 @@ public class OrderCreatedHandler {
 			groupId = "dispatch.order.created.consumer",
 			containerFactory = "kafkaListenerContainerFactory"
 	)
-	public void listen(OrderCreated orderCreated) {
+	public void listen(OrderCreated orderCreated) throws Exception {
 		log.info("Received message: payload: {}", orderCreated);
 		dispatchService.process(orderCreated);
 	}

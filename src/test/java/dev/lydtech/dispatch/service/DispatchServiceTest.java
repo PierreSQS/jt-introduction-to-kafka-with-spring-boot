@@ -1,27 +1,46 @@
 package dev.lydtech.dispatch.service;
 
 import dev.lydtech.dispatch.message.OrderCreated;
+import dev.lydtech.dispatch.message.OrderDispatched;
 import dev.lydtech.dispatch.util.TestEventData;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.springframework.kafka.core.KafkaTemplate;
+
+import java.util.concurrent.CompletableFuture;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 /**
- * Modified by Pierrot on 08-12-2026
+ * Modified by Pierrot on 12-12-2026
  */
 class DispatchServiceTest {
 
+	private KafkaTemplate<String, Object> producerMock;
 	private DispatchService service;
 
 	@BeforeEach
 	void setUp() {
-		service = new DispatchService();
+		producerMock = mock(KafkaTemplate.class);
+		service = new DispatchService(producerMock);
 	}
 
-	@Disabled("not implemented at Chap27")
 	@Test
-	void process() {
+	void process() throws Exception {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+
+		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class)))
+				.willReturn(mock(CompletableFuture.class));
+
 		service.process(orderCreated);
+
+		// Verify that the KafkaTemplate's send method was called with the correct topic and event type, once.
+		verify(producerMock, times(1)).send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
+
 	}
 }
