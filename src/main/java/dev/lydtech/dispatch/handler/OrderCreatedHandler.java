@@ -24,8 +24,12 @@ public class OrderCreatedHandler {
 			groupId = "dispatch.order.created.consumer",
 			containerFactory = "kafkaListenerContainerFactory"
 	)
-	public void listen(OrderCreated orderCreated) throws Exception {
+	public void listen(OrderCreated orderCreated) {
 		log.info("Received message: payload: {}", orderCreated);
-		dispatchService.process(orderCreated);
+		try {
+			dispatchService.process(orderCreated);
+		} catch (Exception e) {
+			log.error("Processing failed for order: {}", orderCreated, e);
+		}
 	}
 }

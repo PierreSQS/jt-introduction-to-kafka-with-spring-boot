@@ -6,6 +6,7 @@ import dev.lydtech.dispatch.util.TestEventData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -25,9 +26,21 @@ class OrderCreatedHandlerTest {
 	}
 
 	@Test
-	void listen() throws Exception {
+	void listen_Success() throws Exception {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 		handler.listen(orderCreated);
+		verify(dispatchServiceMock, times(1)).process(orderCreated);
+	}
+
+	@Test
+	void listen_ServiceThrowsException() throws Exception {
+		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+
+		doThrow(new RuntimeException("Service error"))
+				.when(dispatchServiceMock).process(orderCreated);
+
+		handler.listen(orderCreated);
+
 		verify(dispatchServiceMock, times(1)).process(orderCreated);
 	}
 }

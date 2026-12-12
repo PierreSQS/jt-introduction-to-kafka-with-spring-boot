@@ -9,6 +9,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 
 import java.util.concurrent.CompletableFuture;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -31,7 +32,7 @@ class DispatchServiceTest {
 	}
 
 	@Test
-	void process() throws Exception {
+	void process_Success() throws Exception {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 
 		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class)))
@@ -40,7 +41,25 @@ class DispatchServiceTest {
 		service.process(orderCreated);
 
 		// Verify that the KafkaTemplate's send method was called with the correct topic and event type, once.
-		verify(producerMock, times(1)).send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
+		verify(producerMock, times(1))
+				.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
+
+	}
+
+	@Test
+	void process_ProducerThrowsException() {
+		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+
+		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class)))
+				.willThrow(new RuntimeException("Kafka producer error"));
+
+		assertThatThrownBy(() -> service.process(orderCreated))
+				.isInstanceOf(RuntimeException.class)
+				.hasMessage("Kafka producer error");
+
+		// Verify that the KafkaTemplate's send method was called with the correct topic and event type, once.
+		verify(producerMock, times(1))
+				.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
 
 	}
 }
