@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.kafka.core.KafkaTemplate;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -61,5 +62,20 @@ class DispatchServiceTest {
 		verify(producerMock, times(1))
 				.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
 
+	}
+
+	@Test
+	void process_SendFutureFails() {
+		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+		RuntimeException sendFailure = new RuntimeException("Kafka send failed");
+
+		// send() returns normally. The failed future makes get() throw an ExecutionException.
+		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class)))
+				.willReturn(CompletableFuture.failedFuture(sendFailure));
+
+		assertThatThrownBy(() -> service.process(orderCreated))
+				.isInstanceOf(ExecutionException.class)
+				.hasMessage(sendFailure.toString())
+				.hasCause(sendFailure);
 	}
 }
