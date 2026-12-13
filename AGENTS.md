@@ -38,8 +38,11 @@ Do not use `--noprofile` / `--norc`, and do not rely on PowerShell, whose `JAVA_
 | One test method | `./mvnw test -Dtest=DispatchApplicationTests#contextLoads` |
 | Run the application | `./mvnw spring-boot:run` |
 
-No linter or formatter is configured. There is no CI for now: the old Java 17 workflow was removed;
-a new one will be written later.
+No linter or formatter is configured.
+
+**CI:** GitHub Actions runs `.github/workflows/ci.yml` on pushes to `*-sb420` branches that contain the workflow.
+It runs `./mvnw --batch-mode clean verify` with Java 25. On success, the `dispatch` JAR is available as
+the `dispatch-jar` artifact on the workflow run page.
 
 **IntelliJ:** the project SDK lives in the git-ignored `.idea/` and is not updated by the pom. If a build is red in
 IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
