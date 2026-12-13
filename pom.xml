@@ -48,6 +48,12 @@
 			<artifactId>spring-boot-starter-kafka-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- declared so that IntelliJ, not only Maven, resolves ${org.mockito:mockito-core:jar} for the -javaagent argument -->
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
