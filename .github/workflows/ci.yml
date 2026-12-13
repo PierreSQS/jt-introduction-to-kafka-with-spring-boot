@@ -1,9 +1,13 @@
-name: Build and verify dispatch
+name: Build and verify dispatch service
 
 on:
   push:
     branches:
       - '*-sb420'
+    # Documentation alone does not change the build: no run when only these files are pushed
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
   workflow_dispatch:
 
 permissions:

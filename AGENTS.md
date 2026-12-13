@@ -40,7 +40,7 @@ Do not use `--noprofile` / `--norc`, and do not rely on PowerShell, whose `JAVA_
 
 No linter or formatter is configured.
 
-**CI:** GitHub Actions runs `.github/workflows/ci.yml` on pushes to `*-sb420` branches that contain the workflow, or by hand with **Run workflow** in the Actions tab.
+**CI:** GitHub Actions runs `.github/workflows/ci.yml` on pushes to `*-sb420` branches that contain the workflow, except pushes that only change Markdown files or `LICENSE`, or by hand with **Run workflow** in the Actions tab.
 It runs `./mvnw --batch-mode clean verify` with Java 25. On success, the `dispatch` JAR is available as
 the `dispatch-jar` artifact on the workflow run page.
 
