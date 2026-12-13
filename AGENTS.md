@@ -74,6 +74,22 @@ IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
 - Branch `notes` is an orphan branch holding notes only, never code. It is opened in the worktree
   `../_worktrees/kafka-with-spring-boot-notes`; every worktree goes under `../_worktrees/`.
 
+## Issues
+
+Every issue starts with this header, so that the course can be replayed branch by branch:
+
+```
+**Branch:** `<branch where the work is done>`
+**Applies from:** SecNN_ChapNN or SecNN_AssnNN (<why: the first lecture where the concerned code exists>)
+
+**Why:** <one sentence, facts written out: versions, repositories, branches>
+```
+
+- Then the body as lists or tables (steps, expected results), and a **Done when** checklist.
+- Labels: `prio: …`, `effort: …`, plus a type label.
+- Before creating an issue, search the open **and** closed ones: if one already covers the topic, say so and
+  propose to complete it.
+
 ## Commits
 
 Every commit starts with the Udemy lecture instead of `feat:`/`chore:`:
