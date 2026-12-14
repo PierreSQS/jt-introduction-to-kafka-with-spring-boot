@@ -25,8 +25,8 @@ import static org.mockito.Mockito.verify;
  */
 class DispatchServiceTest {
 
-	public static final String DISPATCH_TRACKING_TOPIC_MSG_ERROR = "Kafka producer error for DispatchTracking topic";
-	public static final String ORDER_DISPATCHED_TOPIC_ERROR_MSG = "Kafka producer error for OrderDispatched topic";
+	private static final String DISPATCH_TRACKING_TOPIC_ERROR_MSG = "Kafka producer error for DispatchTracking topic";
+	private static final String ORDER_DISPATCHED_TOPIC_ERROR_MSG = "Kafka producer error for OrderDispatched topic";
 	private KafkaTemplate<String, Object> producerMock;
 	private DispatchService service;
 
@@ -61,15 +61,15 @@ class DispatchServiceTest {
 	}
 
 	@Test
-	void testProcess_DispatchTrackingProducerThrowsException() {
+	void process_DispatchTrackingProducerThrowsException() {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 
 		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class)))
-				.willThrow(new RuntimeException(DISPATCH_TRACKING_TOPIC_MSG_ERROR));
+				.willThrow(new RuntimeException(DISPATCH_TRACKING_TOPIC_ERROR_MSG));
 
 		assertThatThrownBy(() -> service.process(orderCreated))
 				.isInstanceOf(RuntimeException.class)
-				.hasMessage(DISPATCH_TRACKING_TOPIC_MSG_ERROR);
+				.hasMessage(DISPATCH_TRACKING_TOPIC_ERROR_MSG);
 
 		// Verify that the KafkaTemplate's send method was called with the topic 'dispatch.tracking'
 		// and event type DispatchPreparing, once.
@@ -83,9 +83,8 @@ class DispatchServiceTest {
 
 	}
 
-
 	@Test
-	void testProcess_OrderDispatchedProducerThrowsException() {
+	void process_OrderDispatchedProducerThrowsException() {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 
 		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class)))
@@ -111,7 +110,7 @@ class DispatchServiceTest {
 	}
 
 	@Test
-	void testProcess_SendFutureFails() {
+	void process_SendFutureFails() {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 		RuntimeException sendFailure = new RuntimeException("Kafka send failed");
 

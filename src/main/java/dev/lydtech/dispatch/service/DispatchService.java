@@ -26,11 +26,11 @@ public class DispatchService {
 
 	public void process(OrderCreated orderCreated) throws Exception {
 		// get the orderId from the OrderCreated event.
-		UUID orderID = orderCreated.orderId();
+		UUID orderId = orderCreated.orderId();
 
 		// create a new DispatchPreparing event from the OrderCreated event.
 		DispatchPreparing dispatchPreparing = DispatchPreparing.builder()
-				.orderId(orderID)
+				.orderId(orderId)
 				.build();
 
 		// and send it to the dispatch.tracking topic synchronously using the KafkaTemplate.
@@ -39,13 +39,11 @@ public class DispatchService {
 
 		// create a new OrderDispatched event from the OrderCreated event.
 		OrderDispatched orderDispatched = OrderDispatched.builder()
-				.orderId(orderID)
+				.orderId(orderId)
 				.build();
 
 		// and send it to the order.dispatched topic synchronously using the KafkaTemplate.
 		kafkaProducer.send(ORDER_DISPATCHED_TOPIC, orderDispatched).get();
 		log.info("Sent OrderDispatched: payload: {}", orderDispatched);
-
-
 	}
 }
