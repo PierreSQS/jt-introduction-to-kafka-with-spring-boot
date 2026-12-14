@@ -1,5 +1,6 @@
 package dev.lydtech.dispatch.service;
 
+import dev.lydtech.dispatch.message.DispatchPreparing;
 import dev.lydtech.dispatch.message.OrderCreated;
 import dev.lydtech.dispatch.message.OrderDispatched;
 import dev.lydtech.dispatch.util.TestEventData;
@@ -15,14 +16,17 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * Modified by Pierrot on 12-12-2026
+ * Modified by Pierrot on 14-12-2026
  */
 class DispatchServiceTest {
 
+	public static final String DISPATCH_TRACKING_TOPIC_MSG_ERROR = "Kafka producer error for DispatchTracking topic";
+	public static final String ORDER_DISPATCHED_TOPIC_ERROR_MSG = "Kafka producer error for OrderDispatched topic";
 	private KafkaTemplate<String, Object> producerMock;
 	private DispatchService service;
 
@@ -36,6 +40,11 @@ class DispatchServiceTest {
 	void process_Success() throws Exception {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 
+		// Mock the KafkaTemplate's send method to return a completed future when sending to the DispatchTracking topic.
+		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class)))
+				.willReturn(mock(CompletableFuture.class));
+
+		// Mock the KafkaTemplate's send method to return a completed future when sending to the OrderDispatched topic.
 		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class)))
 				.willReturn(mock(CompletableFuture.class));
 
@@ -43,20 +52,7 @@ class DispatchServiceTest {
 
 		// Verify that the KafkaTemplate's send method was called with the correct topic and event type, once.
 		verify(producerMock, times(1))
-				.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
-
-	}
-
-	@Test
-	void process_ProducerThrowsException() {
-		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
-
-		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class)))
-				.willThrow(new RuntimeException("Kafka producer error"));
-
-		assertThatThrownBy(() -> service.process(orderCreated))
-				.isInstanceOf(RuntimeException.class)
-				.hasMessage("Kafka producer error");
+				.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class));
 
 		// Verify that the KafkaTemplate's send method was called with the correct topic and event type, once.
 		verify(producerMock, times(1))
@@ -65,7 +61,57 @@ class DispatchServiceTest {
 	}
 
 	@Test
-	void process_SendFutureFails() {
+	void testProcess_DispatchTrackingProducerThrowsException() {
+		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+
+		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class)))
+				.willThrow(new RuntimeException(DISPATCH_TRACKING_TOPIC_MSG_ERROR));
+
+		assertThatThrownBy(() -> service.process(orderCreated))
+				.isInstanceOf(RuntimeException.class)
+				.hasMessage(DISPATCH_TRACKING_TOPIC_MSG_ERROR);
+
+		// Verify that the KafkaTemplate's send method was called with the topic 'dispatch.tracking'
+		// and event type DispatchPreparing, once.
+		verify(producerMock, times(1))
+				.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class));
+
+		// Verify that the KafkaTemplate's send method was never called with the topic 'order.dispatched'
+		// and event type OrderDispatched.
+		verify(producerMock, never())
+				.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
+
+	}
+
+
+	@Test
+	void testProcess_OrderDispatchedProducerThrowsException() {
+		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+
+		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class)))
+				.willReturn(mock(CompletableFuture.class));
+
+		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class)))
+				.willThrow(new RuntimeException(ORDER_DISPATCHED_TOPIC_ERROR_MSG));
+
+		assertThatThrownBy(() -> service.process(orderCreated))
+				.isInstanceOf(RuntimeException.class)
+				.hasMessage(ORDER_DISPATCHED_TOPIC_ERROR_MSG);
+
+		// verify that the KafkaTemplate's send method was called with the topic 'dispatch.tracking'
+		// and event type DispatchPreparing, once.
+		verify(producerMock, times(1))
+				.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class));
+
+		// Verify that the KafkaTemplate's send method was called with the topic 'order.dispatched'
+		// and event type OrderDispatched, once.
+		verify(producerMock, times(1))
+				.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
+
+	}
+
+	@Test
+	void testProcess_SendFutureFails() {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 		RuntimeException sendFailure = new RuntimeException("Kafka send failed");
 
