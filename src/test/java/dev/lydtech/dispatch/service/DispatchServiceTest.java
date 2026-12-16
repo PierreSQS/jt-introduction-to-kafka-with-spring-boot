@@ -21,7 +21,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * Modified by Pierrot on 14-12-2026
+ * Modified by Pierrot on 16-12-2026
  */
 class DispatchServiceTest {
 
@@ -114,7 +114,12 @@ class DispatchServiceTest {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 		RuntimeException sendFailure = new RuntimeException("Kafka send failed");
 
-		// send() returns normally. The failed future makes get() throw an ExecutionException.
+		// The send() to DISPATCH_TRACKING_TOPIC succeeds: get() on the mocked future returns null, without any exception.
+		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class)))
+				.willReturn(mock(CompletableFuture.class));
+
+		// send() to ORDER_DISPATCHED_TOPIC returns normally.
+		// The failed future makes get() throw an ExecutionException.
 		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class)))
 				.willReturn(CompletableFuture.failedFuture(sendFailure));
 
