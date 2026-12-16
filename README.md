@@ -24,3 +24,4 @@ while following John Thompson's *Introduction to Kafka with Spring Boot* course 
 | Working with Claude Code | [docs/travailler-avec-claude-code.md](docs/travailler-avec-claude-code.md) - who reads `AGENTS.md` / `.claude/rules`, Codex's 32 KiB budget, `/import` |
 | Configuration des beans Kafka | [docs/configurer-les-beans-kafka.md](docs/configurer-les-beans-kafka.md) - chapitre 30, les deux fabriques et la désérialisation JSON |
 | Vocabulaire Kafka | [docs/vocabulaire-kafka.md](docs/vocabulaire-kafka.md) - aide-mémoire : topic, partition, événement, clé, groupe de consommateurs, et les topics du tandem Dispatch / Tracking |
+| Comprendre `CompletableFuture` | [docs/comprendre-completablefuture.md](docs/comprendre-completablefuture.md) - le principe : un future est une boîte, `.get()` l'ouvre |
