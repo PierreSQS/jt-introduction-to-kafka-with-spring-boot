@@ -85,10 +85,17 @@ Every issue starts with this header, so that the course can be replayed branch b
 **Branch:** `<branch where the work is done>`
 **Applies from:** SecNN_ChapNN or SecNN_AssnNN (<why: the first lecture where the concerned code exists>)
 
-**Why:** <one sentence, facts written out: versions, repositories, branches>
+## Why
+
+**<one or two sentences: first what we want, then what is wrong today; facts written out>**
 ```
 
-- Then the body as lists or tables (steps, expected results), and a **Done when** checklist.
+- Then the body, with smaller headings (`###`) so that the Why stays the most visible: first the **context**
+  (what the code does, what the test checks), only then the technical details, as lists, tables or a small diagram.
+  Finish with a **Done when** checklist.
+- Be precise: name the send, the method and the topic (`producerMock.send(...)` to the topic `dispatch.tracking`),
+  and keep messages (`OrderDispatched`) and topics (`order.dispatched`) apart.
+- Model issues: #8 and #9.
 - Labels: `prio: …`, `effort: …`, plus a type label.
 - Before creating an issue, search the open **and** closed ones: if one already covers the topic, say so and
   propose to complete it.
