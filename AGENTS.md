@@ -101,6 +101,9 @@ Every issue starts with this header, so that the course can be replayed branch b
   and keep messages (`OrderDispatched`) and topics (`order.dispatched`) apart.
 - Model issues: #8 and #9.
 - Labels: `prio: …`, `effort: …`, plus a type label.
+- **Hard-core tickets** (labels `hard-core` + `training`, title `Hard core HN: …`) are numbered H1, H2, … **across
+  both repositories**. Before naming one, list the `hard-core` issues of both repositories (open and closed) and
+  take the next number.
 - Before creating an issue, search the open **and** closed ones: if one already covers the topic, say so and
   propose to complete it.
 
