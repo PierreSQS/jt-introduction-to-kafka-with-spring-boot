@@ -9,6 +9,10 @@ Personal lab repository for John Thompson's Udemy course *Introduction to Kafka 
 The course code comes from Lydtech Consulting (original repository: `lydtechconsulting/introduction-to-kafka-with-spring-boot`).
 The application is `dispatch`, a message-driven service that consumes and produces Kafka messages.
 
+**Tandem note:** which dispatch and tracking branches work together, how the messages flow, and how to run the
+end-to-end test: [`docs/tandem-dispatch-tracking.md`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/blob/notes/docs/tandem-dispatch-tracking.md)
+(branch `notes` of the tracking service repository).
+
 | Area | Reference |
 |---|---|
 | Runtime | Java 25, Spring Boot 4.2.0 (`spring-boot-starter-kafka`, `spring-boot-starter-kafka-test`) |
