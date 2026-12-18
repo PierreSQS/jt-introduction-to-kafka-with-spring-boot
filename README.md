@@ -25,3 +25,4 @@ while following John Thompson's *Introduction to Kafka with Spring Boot* course 
 | Configuration des beans Kafka | [docs/configurer-les-beans-kafka.md](docs/configurer-les-beans-kafka.md) - chapitre 30, les deux fabriques et la désérialisation JSON |
 | Vocabulaire Kafka | [docs/vocabulaire-kafka.md](docs/vocabulaire-kafka.md) - aide-mémoire : topic, partition, événement, clé, groupe de consommateurs, et les topics du tandem Dispatch / Tracking |
 | Comprendre `CompletableFuture` | [docs/comprendre-completablefuture.md](docs/comprendre-completablefuture.md) - le principe : un future est une boîte, `.get()` l'ouvre |
+| Le facteur Kafka | [docs/comprendre-le-facteur-kafka.md](docs/comprendre-le-facteur-kafka.md) - comment un message arrive jusqu'à `listen(...)`, le message pourri, la démo de Dispatch #2 |
