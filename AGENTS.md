@@ -13,14 +13,6 @@ The application is `dispatch`, a message-driven service that consumes and produc
 end-to-end test: [`docs/tandem-dispatch-tracking.md`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/blob/notes/docs/tandem-dispatch-tracking.md)
 (branch `notes` of the tracking service repository).
 
-| Area | Reference |
-|---|---|
-| Runtime | Java 25, Spring Boot 4.2.0 (`spring-boot-starter-kafka`, `spring-boot-starter-kafka-test`) |
-| Build | Maven wrapper 3.3.4 (`only-script`), Maven 3.10.2 |
-| Libraries | Lombok, declared as annotation processor |
-| Root package | `dev.lydtech.dispatch` |
-| Entry point | `DispatchApplication` |
-
 The repository is an old clone (course branches up to Spring Boot 3.5) being moved to Spring Boot 4.2.0,
 starting with branch `01-initial-sb420`. Older branches (`-sb313` ... `-sb354`) still target Java 17/21.
 
@@ -45,8 +37,7 @@ Do not use `--noprofile` / `--norc`, and do not rely on PowerShell, whose `JAVA_
 No linter or formatter is configured.
 
 **CI:** GitHub Actions runs `.github/workflows/build.yml` on pushes to `*-sb420` branches that contain the workflow, except pushes that only change Markdown files or `LICENSE`, or by hand with **Run workflow** in the Actions tab.
-It runs `./mvnw --batch-mode clean verify` with Java 25. On success, the `dispatch` JAR is available as
-the `dispatch-jar` artifact on the workflow run page.
+It runs `./mvnw --batch-mode clean verify` with Java 25.
 
 **IntelliJ:** the project SDK lives in the git-ignored `.idea/` and is not updated by the pom. If a build is red in
 IntelliJ but green with `./mvnw`, check that the project SDK is Java 25.
