@@ -14,9 +14,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.ContainerTestUtils;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -100,13 +102,20 @@ class OrderDispatchIntegrationTest {
 
         OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 
-        // send synchronously: .get() waits until the broker has the message
-        kafkaTemplate.send(ORDER_CREATED_TOPIC, orderCreated).get();
+        send(ORDER_CREATED_TOPIC, orderCreated);
 
         await().atMost(3, TimeUnit.SECONDS).pollDelay(100, TimeUnit.MILLISECONDS)
                 .untilAsserted(() -> assertThat(testListeners.dispatchPreparingCounter.get()).isEqualTo(1));
         await().atMost(1, TimeUnit.SECONDS).pollDelay(100, TimeUnit.MILLISECONDS)
                 .untilAsserted(() -> assertThat(testListeners.orderDispatchedCounter.get()).isEqualTo(1));
 
+    }
+
+    // send synchronously: .get() waits until the broker has the message
+    private void send(String topic, Object data) throws Exception {
+        kafkaTemplate.send(MessageBuilder
+                .withPayload(data)
+                .setHeader(KafkaHeaders.TOPIC, topic)
+                .build()).get();
     }
 }
