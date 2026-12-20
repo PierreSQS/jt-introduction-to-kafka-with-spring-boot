@@ -1,7 +1,9 @@
 package dev.lydtech.dispatch.integration;
 
 import dev.lydtech.dispatch.message.DispatchPreparing;
+import dev.lydtech.dispatch.message.OrderCreated;
 import dev.lydtech.dispatch.message.OrderDispatched;
+import dev.lydtech.dispatch.util.TestEventData;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,13 +13,18 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.ContainerTestUtils;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * Modified by Pierrot on 20-12-2026
@@ -41,6 +48,9 @@ class OrderDispatchIntegrationTest {
 
     @Autowired
     KafkaListenerEndpointRegistry kafkaListenerEndpointRegistry;
+
+    @Autowired
+    KafkaTemplate<String, Object> kafkaTemplate;
 
     @BeforeEach
     void setUp() {
@@ -87,6 +97,16 @@ class OrderDispatchIntegrationTest {
     @Test
     void testOrderDispatchFlow() throws  Exception {
         log.info("Running Order Dispatch Integration Test");
-        // Add your integration test logic here
+
+        OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+
+        // send synchronously: .get() waits until the broker has the message
+        kafkaTemplate.send(ORDER_CREATED_TOPIC, orderCreated).get();
+
+        await().atMost(3, TimeUnit.SECONDS).pollDelay(100, TimeUnit.MILLISECONDS)
+                .untilAsserted(() -> assertThat(testListeners.dispatchPreparingCounter.get()).isEqualTo(1));
+        await().atMost(1, TimeUnit.SECONDS).pollDelay(100, TimeUnit.MILLISECONDS)
+                .untilAsserted(() -> assertThat(testListeners.orderDispatchedCounter.get()).isEqualTo(1));
+
     }
 }
