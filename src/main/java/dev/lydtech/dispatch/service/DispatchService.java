@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.UUID;
 
 /**
- * Modified by Pierrot on 14-12-2026
+ * Modified by Pierrot on 23-12-2026
  */
 @Slf4j
 @Service
@@ -20,6 +20,8 @@ public class DispatchService {
 
 	public static final String ORDER_DISPATCHED_TOPIC = "order.dispatched";
 	public static final String DISPATCH_TRACKING_TOPIC = "dispatch.tracking";
+
+	private static final UUID APPLICATION_ID = UUID.randomUUID();
 
 	private final KafkaTemplate<String, Object> kafkaProducer;
 
@@ -40,6 +42,8 @@ public class DispatchService {
 		// create a new OrderDispatched event from the OrderCreated event.
 		OrderDispatched orderDispatched = OrderDispatched.builder()
 				.orderId(orderId)
+				.processedById(APPLICATION_ID)
+				.notes("Dispatched: " + orderCreated.item())
 				.build();
 
 		// and send it to the order.dispatched topic synchronously using the KafkaTemplate.

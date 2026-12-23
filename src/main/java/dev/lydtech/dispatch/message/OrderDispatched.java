@@ -5,8 +5,8 @@ import lombok.Builder;
 import java.util.UUID;
 
 /**
- * Modified by Pierrot on 12-12-2026
+ * Modified by Pierrot on 23-12-2026
  */
 @Builder
-public record OrderDispatched(UUID orderId) {
+public record OrderDispatched(UUID orderId, UUID processedById, String notes) {
 }
