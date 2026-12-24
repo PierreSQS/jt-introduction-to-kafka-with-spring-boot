@@ -26,3 +26,4 @@ while following John Thompson's *Introduction to Kafka with Spring Boot* course 
 | Vocabulaire Kafka | [docs/vocabulaire-kafka.md](docs/vocabulaire-kafka.md) - aide-mémoire : topic, partition, événement, clé, groupe de consommateurs, et les topics du tandem Dispatch / Tracking |
 | Comprendre `CompletableFuture` | [docs/comprendre-completablefuture.md](docs/comprendre-completablefuture.md) - le principe : un future est une boîte, `.get()` l'ouvre |
 | Le facteur Kafka | [docs/comprendre-le-facteur-kafka.md](docs/comprendre-le-facteur-kafka.md) - comment un message arrive jusqu'à `listen(...)`, le message pourri, la démo de Dispatch #2 |
+| Consumer groups | [docs/comprendre-les-consumer-groups.md](docs/comprendre-les-consumer-groups.md) - leçon 37 : partage ou copie, failover, rebalancing, la pause, et les pièges du quiz |
