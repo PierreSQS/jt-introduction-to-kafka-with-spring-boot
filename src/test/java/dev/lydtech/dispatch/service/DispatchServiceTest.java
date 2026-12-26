@@ -21,7 +21,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * Modified by Pierrot on 16-12-2026
+ * Modified by Pierrot on 26-12-2026
  */
 class DispatchServiceTest {
 
@@ -110,11 +110,11 @@ class DispatchServiceTest {
 	}
 
 	@Test
-	void process_SendFutureFails() {
+	void process_OrderDispatchedSendFutureFails() {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
-		RuntimeException sendFailure = new RuntimeException("Kafka send failed");
+		RuntimeException sendFailure = new RuntimeException("Kafka send failed when sending to 'order.dispatched' topic");
 
-		// The send() to DISPATCH_TRACKING_TOPIC succeeds: get() on the mocked future returns null, without any exception.
+		// send() to DISPATCH_TRACKING_TOPIC succeeds: get() on the mocked future returns null, without any exception.
 		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class)))
 				.willReturn(mock(CompletableFuture.class));
 
@@ -127,5 +127,27 @@ class DispatchServiceTest {
 				.isInstanceOf(ExecutionException.class)
 				.hasMessage(sendFailure.toString())
 				.hasCause(sendFailure);
+	}
+
+	@Test
+	void process_DispatchTrackingSendFutureFails() {
+		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+		RuntimeException sendFailure = new RuntimeException("Kafka send failed when sending to 'dispatch.tracking' topic");
+
+		// send() to DISPATCH_TRACKING_TOPIC succeeds, but the delivery fails.
+		// get() throws an ExecutionException.
+		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), any(DispatchPreparing.class)))
+				.willReturn(CompletableFuture.failedFuture(sendFailure));
+
+		assertThatThrownBy(() -> service.process(orderCreated))
+				.isInstanceOf(ExecutionException.class)
+				.hasMessage(sendFailure.toString())
+				.hasCause(sendFailure);
+
+		// Verify that process() breaks and does not attempt to send the OrderDispatched event
+		// when the DispatchPreparing send fails.
+		verify(producerMock, never())
+				.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), any(OrderDispatched.class));
+
 	}
 }
