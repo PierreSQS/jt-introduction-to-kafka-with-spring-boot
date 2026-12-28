@@ -209,7 +209,9 @@ private void send(String topic, Object data) throws Exception {
 
 **Q1. Pourquoi `AtomicInteger` et pas un simple `int` ? Qui incrémente, qui lit ? Pourquoi un compteur ?**
 
-Deux threads se partagent le compteur : le thread du listener (un thread Kafka du conteneur) **écrit**, et le thread qui fait `await()` **lit**. Avec un simple `int`, rien ne garantit que le lecteur voie la nouvelle valeur. `AtomicInteger` garantit qu'il la voit, et que `+ 1` ne se perd pas. On compte, parce qu'un compteur suffit à prouver qu'un message de chaque type est **bien sorti** ; le contenu est déjà vérifié par les tests unitaires de `DispatchServiceTest`.
+Deux threads se partagent le compteur : le thread du listener (un thread Kafka du conteneur) **écrit**, et le thread qui fait `await()` **lit**. Avec un simple `int`, rien ne garantit que le lecteur voie la nouvelle valeur. `AtomicInteger` garantit qu'il la voit, et que `+ 1` ne se perd pas. On compte, parce qu'un compteur suffit à prouver qu'un message de chaque type est **bien sorti**.
+
+⚠️ **Le contenu n'est vérifié nulle part.** Ce test compte les messages. `DispatchServiceTest` vérifie seulement le **topic** et le **type** des envois (`any(DispatchPreparing.class)`, `any(OrderDispatched.class)`). Que le même `orderId` traverse toute la chaîne, on ne le voit que **dans les logs** (section 4, phase 4).
 
 ⚠️ Un compteur à 1 prouve **au moins un** message **au moment où l'on regarde**, pas **exactement un** : `await()` s'arrête dès que le compteur vaut 1, donc un doublon arrivé 10 ms plus tard passerait inaperçu.
 
@@ -270,7 +272,8 @@ compteur   reste à 0 → test ROUGE
 
 Avec `waitForAssignment` :
 ```
-listener   ...rejoint le groupe...  partitions reçues, position = offset 0 (topic vide)
+listener   ...rejoint le groupe...  partitions reçues → waitForAssignment rend la main
+                                    puis, ~50 ms plus tard : position = offset 0 (topic vide)
 test                                                 send(OrderCreated) ──► offset 0
 listener                                             lit l'offset 0 ✅
 ```
@@ -280,6 +283,8 @@ kafkaListenerEndpointRegistry.getListenerContainers().forEach(container ->
         ContainerTestUtils.waitForAssignment(container, embeddedKafkaBroker.getPartitionsPerTopic()));
 ```
 « Pour **chaque** listener (celui de l'appli et nos 2 de test), attends qu'il ait ses 2 partitions. » Sans cette attente, le test est parfois vert, parfois rouge : un test **instable**.
+
+⚠️ **`waitForAssignment` réduit le risque, il ne le supprime pas.** Il attend l'**attribution** des partitions, pas le **placement** à l'offset. Dans Spring Kafka (`KafkaMessageListenerContainer.onPartitionsAssigned`), le conteneur enregistre d'abord les partitions, puis seulement après cherche l'offset commité et place le consumer (`Resetting offset`). Dans notre run, cette fenêtre dure environ **50 ms** (`Found no committed offset` à 46.839, `Resetting offset` à 46.890). Un message envoyé dans cette fenêtre serait raté. En pratique, le test envoie plus tard, mais c'est une marge, pas une garantie.
 
 `latest` est une **règle**, pas un offset fixe : « commence à la fin de la partition, telle qu'elle est maintenant ». Partition vide → offset 0 ; un message déjà à l'offset 0 → offset 1, et ce message est raté.
 
@@ -408,7 +413,7 @@ Quatre threads différents : c'est la preuve concrète de Q1, Q5 et Q6.
 
 - **`Found no committed offset`** : premier démarrage, aucun offset commité.
 - **`Resetting offset … offset=0`** : `latest` place le consumer à la fin de la partition ; elle est vide, donc offset 0.
-- **`partitions assigned`** (×3, l'ordre des lignes n'est pas garanti) : c'est ce qu'attend `waitForAssignment` (bloc D). Le dernier reset arrive **59 ms** avant l'envoi (190 ms dans le run du ticket) : la marge est courte, d'où l'importance de Q5.
+- **`partitions assigned`** (×3, l'ordre des lignes n'est pas garanti) : le conteneur écrit ce log à la fin de son traitement. `waitForAssignment` (bloc D), lui, peut rendre la main **plus tôt**, dès que les partitions sont enregistrées, avant même le `Resetting offset` (voir Q5). Ici, le dernier reset arrive **59 ms** avant l'envoi (190 ms dans le run du ticket) : la marge est courte.
 
 ### Phase 4 : le scénario ① → ⑥ (30 ms)
 
