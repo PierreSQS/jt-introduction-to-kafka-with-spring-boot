@@ -13,8 +13,9 @@ The application is `dispatch`, a message-driven service that consumes and produc
 end-to-end test: [`docs/tandem-dispatch-tracking.md`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot-tracking-service/blob/notes/docs/tandem-dispatch-tracking.md)
 (branch `notes` of the tracking service repository).
 
-The repository is an old clone (course branches up to Spring Boot 3.5) being moved to Spring Boot 4.2.0,
-starting with branch `01-initial-sb420`. Older branches (`-sb313` ... `-sb354`) still target Java 17/21.
+The repository is an old clone (course branches up to Spring Boot 3.5) being moved to Spring Boot 4.2,
+starting with branch `01-initial-sb420`. A new lesson branch moves to the newest Spring Boot
+release when possible (4.2.1 from `10-keys-sb421`). Older branches (`-sb313` ... `-sb354`) still target Java 17/21.
 
 **Open work** is tracked in the GitHub issues of `PierreSQS/jt-introduction-to-kafka-with-spring-boot`
 (`gh issue list`): include the open ones in any status report.
@@ -36,7 +37,7 @@ Do not use `--noprofile` / `--norc`, and do not rely on PowerShell, whose `JAVA_
 
 No linter or formatter is configured.
 
-**CI:** GitHub Actions runs `.github/workflows/build.yml` on pushes to `*-sb420` branches that contain the workflow, except pushes that only change Markdown files or `LICENSE`, or by hand with **Run workflow** in the Actions tab.
+**CI:** GitHub Actions runs `.github/workflows/build.yml` on pushes to `*-sb*` branches that contain the workflow, except pushes that only change Markdown files or `LICENSE`, or by hand with **Run workflow** in the Actions tab.
 It runs `./mvnw --batch-mode clean verify` with Java 25.
 
 **IntelliJ:** the project SDK lives in the git-ignored `.idea/` and is not updated by the pom. If a build is red in
