@@ -216,7 +216,7 @@ Ici, le **même** groupe est le bon choix : ce sont des copies de **la même** a
 
 ### Ce qui le déclenche (*Fault Tolerance & Rebalancing*)
 
-Toujours un changement dans **la liste des consumers du groupe** :
+**Règle 5 : un rebalancing, c'est toujours un changement dans la liste des consumers du groupe.** Une panne de broker ne change pas cette liste : pas de rebalancing.
 
 | Sur la diapo | Ce qui se passe |
 |---|---|
@@ -224,7 +224,7 @@ Toujours un changement dans **la liste des consumers du groupe** :
 | Dead Consumer | un consumer **quitte** le groupe ou s'arrête |
 | Lost Consumer | le broker **croit** qu'un consumer est mort (heartbeat ou poll interval) |
 
-⚠️ Une **panne de broker** ne change pas la liste des consumers : **pas de rebalancing**.
+⚠️ Une **panne de broker** ne change pas la liste des consumers : **pas de rebalancing** (le piège de la question 8 du quiz).
 
 ### Le failover, ou relais (*Fault Tolerance & Rebalancing*)
 
@@ -309,7 +309,7 @@ et le broker a écrit dans son log : `The following groups were deleted: dispatc
 | 5. détecter un consumer en panne | « acknowledge its membership » (n'existe pas) | heartbeat et poll interval | 6 |
 | 6. le rebalancing aboutit à… | « new topics », « new groups » | une **redistribution des partitions** | 7 |
 | 7. le rebalancing garantit… | — | les partitions d'un consumer en panne vont aux actifs | 7 |
-| 8. ce qui ne déclenche **pas** de rebalancing | **« not »** | la **panne d'un broker** | 7 |
+| 8. ce qui ne déclenche **pas** de rebalancing | **« not »** | la **panne d'un broker** | 7, Règle 5 |
 | 9. un consumer quitte un groupe de plusieurs | **« immediately »** | une **pause**, jusqu'à la réattribution | 7 |
 | 10. plusieurs consumers, même groupe | **« only ever »** one partition | le **failover** vers un autre membre | 3, 7 |
 
