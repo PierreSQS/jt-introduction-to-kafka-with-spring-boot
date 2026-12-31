@@ -167,3 +167,73 @@ flowchart LR
 
 C'est le gestionnaire d'erreurs par défaut de Spring Kafka (`DefaultErrorHandler`) qui fait ces tentatives :
 nous n'en avons configuré aucun.
+
+## 5. Le test vérifie-t-il la clé ?
+
+> Les listeners **du test** exigent la clé des messages que le Dispatch service envoie.
+> Si un développeur écrit ou modifie le service en envoyant un message sans clé, le test le voit et devient rouge.
+
+Ce contrôle faisait partie de la leçon 44 et nous l'avions oublié dans
+[e80fcc1](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/commit/e80fcc1) :
+il est ajouté dans un commit à part, [1d72329](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/commit/1d72329),
+pour que l'oubli reste visible.
+
+### Où la clé est contrôlée
+
+```mermaid
+flowchart LR
+    T["Test<br/>envoie OrderCreated avec clé"] -- "order.created" --> L["① listen()<br/>exige la clé"]
+    L --> S["② DispatchService<br/>send(topic, key, message)"]
+    S -- "order.dispatched<br/>dispatch.tracking" --> TL["③ listeners du test<br/>exigent la clé (1d72329)"]
+```
+
+| Endroit | Avant 1d72329 | Après 1d72329 |
+|---|---|---|
+| ① `listen()` du Dispatch service, à l'entrée | clé exigée | clé exigée |
+| ③ listeners du test, à la sortie | clé **ignorée** | clé exigée, et égale à l'orderId |
+
+### Le trou avant 1d72329
+
+Si le service envoyait sans clé :
+
+```java
+kafkaProducer.send(ORDER_DISPATCHED_TOPIC, orderDispatched).get();      // ② clé oubliée
+```
+
+le listener du test recevait quand même le message et comptait 1 : le test restait **vert**.
+
+```java
+void onReceiveOrderDispatched(OrderDispatched orderDispatched) {          // ③ ne demandait pas la clé
+    orderDispatchedCounter.incrementAndGet();
+}
+```
+
+### Le contrôle après 1d72329
+
+`src/test/java/dev/lydtech/dispatch/integration/OrderDispatchIntegrationTest.java`
+
+```java
+void onReceiveOrderDispatched(@Header(KafkaHeaders.RECEIVED_KEY) String key,
+                              @Payload OrderDispatched orderDispatched) {
+    assertThat(orderDispatched).isNotNull();
+    assertThat(key).isEqualTo(orderDispatched.orderId().toString());
+    orderDispatchedCounter.incrementAndGet();
+}
+```
+
+Sans clé, le message n'atteint plus la méthode (header manquant, section 4) ; avec une mauvaise clé,
+`assertThat` échoue. Dans les deux cas, le compteur reste à 0 et le test devient rouge.
+Le cours vérifie seulement que la clé n'est pas nulle ; nous vérifions qu'elle vaut l'orderId.
+
+### Deux filets pour le même oubli
+
+| Test | Comment il voit l'oubli de la clé |
+|---|---|
+| `DispatchServiceTest` (unitaire) | avec un **mock** de `KafkaTemplate` : `verify(...).send(eq(topic), eq(key), any(...))` échoue |
+| `OrderDispatchIntegrationTest` (intégration) | avec un **vrai** Kafka embarqué : le message arrivé n'a pas la clé attendue |
+
+### L'ordre des deux `assertThat`
+
+On contrôle d'abord le message, puis la clé : `orderId()` est appelé sur le message, et un message nul
+donnerait sinon une `NullPointerException` au lieu d'un message d'erreur AssertJ clair. C'est une question de
+lisibilité de l'erreur, pas de fonctionnement.
