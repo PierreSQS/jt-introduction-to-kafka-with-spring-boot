@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.UUID;
 
 /**
- * Modified by Pierrot on 23-12-2026
+ * Modified by Pierrot on 30-12-2026
  */
 @Slf4j
 @Service
@@ -26,7 +26,7 @@ public class DispatchService {
 	private final KafkaTemplate<String, Object> kafkaProducer;
 
 
-	public void process(OrderCreated orderCreated) throws Exception {
+	public void process(String key, OrderCreated orderCreated) throws Exception {
 		// get the orderId from the OrderCreated event.
 		UUID orderId = orderCreated.orderId();
 
@@ -36,8 +36,8 @@ public class DispatchService {
 				.build();
 
 		// and send it to the dispatch.tracking topic synchronously using the KafkaTemplate.
-		kafkaProducer.send(DISPATCH_TRACKING_TOPIC, dispatchPreparing).get();
-		log.info("Sent DispatchPreparing: payload: {}", dispatchPreparing);
+		kafkaProducer.send(DISPATCH_TRACKING_TOPIC, key, dispatchPreparing).get();
+		log.info("Sent DispatchPreparing: key: {}, payload: {}", key, dispatchPreparing);
 
 		// create a new OrderDispatched event from the OrderCreated event.
 		OrderDispatched orderDispatched = OrderDispatched.builder()
@@ -47,7 +47,7 @@ public class DispatchService {
 				.build();
 
 		// and send it to the order.dispatched topic synchronously using the KafkaTemplate.
-		kafkaProducer.send(ORDER_DISPATCHED_TOPIC, orderDispatched).get();
-		log.info("Sent OrderDispatched: payload: {}", orderDispatched);
+		kafkaProducer.send(ORDER_DISPATCHED_TOPIC, key, orderDispatched).get();
+		log.info("Sent OrderDispatched: key: {}, payload: {}", key, orderDispatched);
 	}
 }

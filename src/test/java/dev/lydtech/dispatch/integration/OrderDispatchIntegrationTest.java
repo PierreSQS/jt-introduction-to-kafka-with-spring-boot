@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 /**
- * Modified by Pierrot on 20-12-2026
+ * Modified by Pierrot on 30-12-2026
  */
 @Slf4j
 @SpringBootTest
@@ -101,8 +101,9 @@ class OrderDispatchIntegrationTest {
         log.info("Running Order Dispatch Integration Test");
 
         OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
+        String key = orderCreated.orderId().toString();
 
-        send(ORDER_CREATED_TOPIC, orderCreated);
+        send(ORDER_CREATED_TOPIC, key, orderCreated);
 
         await().atMost(3, TimeUnit.SECONDS).pollDelay(100, TimeUnit.MILLISECONDS)
                 .untilAsserted(() -> assertThat(testListeners.dispatchPreparingCounter.get()).isEqualTo(1));
@@ -112,10 +113,11 @@ class OrderDispatchIntegrationTest {
     }
 
     // send synchronously: .get() waits until the broker has the message
-    private void send(String topic, Object data) throws Exception {
+    private void send(String topic, String key, Object data) throws Exception {
         kafkaTemplate.send(MessageBuilder
                 .withPayload(data)
                 .setHeader(KafkaHeaders.TOPIC, topic)
+                .setHeader(KafkaHeaders.KEY, key)
                 .build()).get();
     }
 }
