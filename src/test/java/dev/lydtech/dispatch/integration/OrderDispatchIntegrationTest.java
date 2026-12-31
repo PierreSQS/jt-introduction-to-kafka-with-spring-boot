@@ -18,6 +18,8 @@ import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.ContainerTestUtils;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
@@ -29,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 /**
- * Modified by Pierrot on 30-12-2026
+ * Modified by Pierrot on 31-12-2026
  */
 @Slf4j
 @SpringBootTest
@@ -82,14 +84,28 @@ class OrderDispatchIntegrationTest {
 
         // Add your @KafkaListener methods here for testing
         @KafkaListener(groupId = "KafkaIntegrationTest", topics = ORDER_DISPATCHED_TOPIC)
-        void onReceiveOrderDispatched(OrderDispatched orderDispatched) {
-            log.info("Received OrderDispatched event: {}", orderDispatched);
+        void onReceiveOrderDispatched(@Header(KafkaHeaders.RECEIVED_KEY) String key,
+                                      @Payload OrderDispatched orderDispatched) {
+            log.info("Received msg key: {} - OrderDispatched event: {}", key, orderDispatched);
+
+            // assert that event and its key have been received correctly,
+            // thus sent on the topic 'order.dispatched' by the DispatchService
+            assertThat(orderDispatched).isNotNull();
+            assertThat(key).isEqualTo(orderDispatched.orderId().toString());
+
             orderDispatchedCounter.incrementAndGet();
         }
 
         @KafkaListener(groupId = "KafkaIntegrationTest", topics = DISPATCH_TRACKING_TOPIC)
-        void onReceiveDispatchTracking(DispatchPreparing dispatchPreparing) {
-            log.info("Received DispatchTracking event: {}", dispatchPreparing);
+        void onReceiveDispatchTracking(@Header(KafkaHeaders.RECEIVED_KEY) String key,
+                                       @Payload DispatchPreparing dispatchPreparing) {
+            log.info("Received msg key: {} - DispatchTracking event: {}", key, dispatchPreparing);
+
+            // assert that event and its key have been received correctly,
+            // thus sent on the topic 'dispatch.tracking' by the DispatchService
+            assertThat(dispatchPreparing).isNotNull();
+            assertThat(key).isEqualTo(dispatchPreparing.orderId().toString());
+
             dispatchPreparingCounter.incrementAndGet();
         }
 
