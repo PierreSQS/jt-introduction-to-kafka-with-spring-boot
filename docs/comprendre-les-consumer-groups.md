@@ -316,5 +316,6 @@ et le broker a écrit dans son log : `The following groups were deleted: dispatc
 ## Voir aussi
 
 - Les mots de Kafka : [vocabulaire-kafka.md](vocabulaire-kafka.md)
+- La suite, garder les messages d'une commande dans l'ordre avec une clé : [comprendre-les-cles-et-l-ordre.md](comprendre-les-cles-et-l-ordre.md)
 - Le commit de la section : [`de53b86`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/commit/de53b86) et son commentaire
 - Le nouveau protocole de rebalancing : [Dispatch #11](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/issues/11) (H5)

@@ -29,3 +29,4 @@ while following John Thompson's *Introduction to Kafka with Spring Boot* course 
 | Consumer groups | [docs/comprendre-les-consumer-groups.md](docs/comprendre-les-consumer-groups.md) - leçon 37 : partage ou copie, failover, rebalancing, la pause, et les pièges du quiz |
 | Test d’intégration Kafka de Dispatch | [docs/comprendre-le-test-integration-kafka.md](docs/comprendre-le-test-integration-kafka.md) - H4 : le schéma, le code en 7 blocs, les 8 questions, les logs et les points à retenir |
 | Test d’intégration Kafka de Dispatch — synthèse H4 | [docs/comprendre-le-test-integration-kafka-synthese.md](docs/comprendre-le-test-integration-kafka-synthese.md) - version courte avec le schéma, les repères IntelliJ et les points à retenir |
+| Clés et ordre des messages | [docs/comprendre-les-cles-et-l-ordre.md](docs/comprendre-les-cles-et-l-ordre.md) - leçons 43 et 44 : même clé, même partition, même instance ; `KEY` ou `RECEIVED_KEY` ; le piège sans clé |
