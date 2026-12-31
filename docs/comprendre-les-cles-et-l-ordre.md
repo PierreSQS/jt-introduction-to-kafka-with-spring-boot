@@ -50,9 +50,13 @@ consumer à la fois dessus : l'ordre reste garanti.
 Le Dispatch service lit la clé du `OrderCreated` reçu et la remet telle quelle sur les deux
 messages qu'il envoie (commit [e80fcc1](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/commit/e80fcc1)).
 
+> La clé n'est **pas forcément l'orderId**. C'est l'envoyeur qui la choisit : elle regroupe les messages qui
+> doivent rester dans l'ordre. Dans la leçon 45, trois orders différents partagent la clé `456` et vont tous sur
+> la même partition. Le Dispatch service ne regarde pas ce que vaut la clé : il renvoie celle qu'il a reçue.
+
 ```mermaid
 flowchart LR
-    UI["Kafka UI<br/>clé = orderId"] -- "order.created<br/>OrderCreated" --> L["listen(partition, key, orderCreated)"]
+    UI["Kafka UI<br/>clé choisie par l'envoyeur"] -- "order.created<br/>OrderCreated" --> L["listen(partition, key, orderCreated)"]
     L --> S["process(key, orderCreated)"]
     S -- "dispatch.tracking<br/>DispatchPreparing, même clé" --> T["Tracking service"]
     S -- "order.dispatched<br/>OrderDispatched, même clé" --> K["Kafka UI"]
@@ -190,7 +194,7 @@ flowchart LR
 | Endroit | Avant 1d72329 | Après 1d72329 |
 |---|---|---|
 | ① `listen()` du Dispatch service, à l'entrée | clé exigée | clé exigée |
-| ③ listeners du test, à la sortie | clé **ignorée** | clé exigée, et égale à l'orderId |
+| ③ listeners du test, à la sortie | clé **ignorée** | clé exigée, puis comparée à la clé envoyée (2759491) |
 
 ### Le trou avant 1d72329
 
@@ -208,32 +212,76 @@ void onReceiveOrderDispatched(OrderDispatched orderDispatched) {          // ③
 }
 ```
 
-### Le contrôle après 1d72329
+### Le contrôle, en deux temps
+
+| Commit | Ce que vérifie le test d'intégration |
+|---|---|
+| [1d72329](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/commit/1d72329) (leçon 44) | les listeners du test exigent la clé, et la comparent à l'orderId |
+| [2759491](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/commit/2759491) (leçon 45) | la clé qui sort est **la clé envoyée**, quelle qu'elle soit |
+
+La comparaison à l'orderId de 1d72329 ne marchait que parce que le test envoyait justement l'orderId
+comme clé. La leçon 45 montre que la clé est une valeur libre : la vraie promesse du service est
+« la clé qui sort = la clé qui est entrée ». Le test envoie donc maintenant `order-key-456`, une clé qui
+n'a rien à voir avec l'orderId, comme dans la vidéo.
+
+### Le code depuis 2759491
 
 `src/test/java/dev/lydtech/dispatch/integration/OrderDispatchIntegrationTest.java`
 
+Les listeners du test exigent la clé et la **gardent** :
+
 ```java
+AtomicReference<String> orderDispatchedKeyRef = new AtomicReference<>();
+
 void onReceiveOrderDispatched(@Header(KafkaHeaders.RECEIVED_KEY) String key,
                               @Payload OrderDispatched orderDispatched) {
     assertThat(orderDispatched).isNotNull();
-    assertThat(key).isEqualTo(orderDispatched.orderId().toString());
+    assertThat(key).isNotNull();
+    orderDispatchedKeyRef.set(key);              // dépose la clé reçue
     orderDispatchedCounter.incrementAndGet();
 }
 ```
 
-Sans clé, le message n'atteint plus la méthode (header manquant, section 4) ; avec une mauvaise clé,
-`assertThat` échoue. Dans les deux cas, le compteur reste à 0 et le test devient rouge.
-Le cours vérifie seulement que la clé n'est pas nulle ; nous vérifions qu'elle vaut l'orderId.
+La méthode de test la **compare** à celle qu'elle a envoyée, une fois les messages arrivés :
+
+```java
+String key = "order-key-456";
+send(ORDER_CREATED_TOPIC, key, orderCreated);
+await()...untilAsserted(() -> assertThat(testListeners.orderDispatchedCounter.get()).isEqualTo(1));
+assertThat(testListeners.orderDispatchedKeyRef.get()).isEqualTo(key);   // reprend la clé
+```
+
+Sans clé, le message n'atteint pas la méthode du listener (header manquant, section 4), le compteur reste
+à 0 et le test devient rouge. Avec une autre clé, c'est la dernière ligne qui échoue.
+
+### Pourquoi comparer dans la méthode de test ?
+
+JUnit ne voit que les erreurs du **thread du test**. Les listeners tournent dans un thread de Spring Kafka.
+
+```mermaid
+sequenceDiagram
+    participant T as Thread du test (JUnit)
+    participant L as Thread du listener (Spring Kafka)
+    T->>T: send(..., "order-key-456", ...)
+    L->>L: reçoit OrderDispatched, clé "xyz"
+    L->>L: orderDispatchedKeyRef.set("xyz")
+    T->>T: await() : le compteur vaut 1
+    T->>T: orderDispatchedKeyRef.get() donne "xyz"
+    T->>T: assertThat("xyz").isEqualTo("order-key-456") échoue
+```
+
+| La comparaison se fait… | Message si la clé est fausse |
+|---|---|
+| dans le listener | « expected 1 but was 0 within 3 seconds » : Spring attrape l'erreur et réessaie, JUnit ne voit qu'un compteur à 0 |
+| dans la méthode de test | « expected "order-key-456" but was "xyz" » : JUnit montre la vraie raison |
+
+`AtomicReference` est la boîte partagée entre les deux threads : le listener y dépose la clé avec `set()`,
+le test la reprend avec `get()`. « Atomic » garantit que le test voit la valeur déposée par l'autre thread,
+comme `AtomicInteger` pour les compteurs.
 
 ### Deux filets pour le même oubli
 
 | Test | Comment il voit l'oubli de la clé |
 |---|---|
 | `DispatchServiceTest` (unitaire) | avec un **mock** de `KafkaTemplate` : `verify(...).send(eq(topic), eq(key), any(...))` échoue |
-| `OrderDispatchIntegrationTest` (intégration) | avec un **vrai** Kafka embarqué : le message arrivé n'a pas la clé attendue |
-
-### L'ordre des deux `assertThat`
-
-On contrôle d'abord le message, puis la clé : `orderId()` est appelé sur le message, et un message nul
-donnerait sinon une `NullPointerException` au lieu d'un message d'erreur AssertJ clair. C'est une question de
-lisibilité de l'erreur, pas de fonctionnement.
+| `OrderDispatchIntegrationTest` (intégration) | avec un **vrai** Kafka embarqué : la clé reçue n'est pas la clé envoyée |
