@@ -12,7 +12,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * Modified by Pierrot on 30-12-2026
+ * Modified by Pierrot on 31-12-2026
  */
 class OrderCreatedHandlerTest {
 
@@ -30,8 +30,8 @@ class OrderCreatedHandlerTest {
 		OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
 
 		// listen() must pass the received key on to process(), unchanged.
-		// Unlike the course (random key, partition 0), the key is the orderId, as in production,
-		// and the partition is 1: listen() only logs it, so any value works.
+		// Unlike the course (random key, partition 0), the key here is the orderId: any key works.
+		// The partition is 1: listen() only logs it, so any value works.
 		String key = orderCreated.orderId().toString();
 		handler.listen(1,key, orderCreated);
 

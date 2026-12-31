@@ -26,6 +26,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -79,8 +80,11 @@ class OrderDispatchIntegrationTest {
 
         // Event counters to track the number of events received during the test
         AtomicInteger dispatchPreparingCounter = new AtomicInteger();
-
         AtomicInteger orderDispatchedCounter = new AtomicInteger();
+
+        // Message keys received during the test, so that the test method can compare them with the key it sent
+        AtomicReference<String> orderDispatchedKeyRef = new AtomicReference<>();
+        AtomicReference<String> dispatchTrackingKeyRef = new AtomicReference<>();
 
         // Add your @KafkaListener methods here for testing
         @KafkaListener(groupId = "KafkaIntegrationTest", topics = ORDER_DISPATCHED_TOPIC)
@@ -91,8 +95,9 @@ class OrderDispatchIntegrationTest {
             // assert that event and its key have been received correctly,
             // thus sent on the topic 'order.dispatched' by the DispatchService
             assertThat(orderDispatched).isNotNull();
-            assertThat(key).isEqualTo(orderDispatched.orderId().toString());
+            assertThat(key).isNotNull();
 
+            orderDispatchedKeyRef.set(key);
             orderDispatchedCounter.incrementAndGet();
         }
 
@@ -104,8 +109,9 @@ class OrderDispatchIntegrationTest {
             // assert that event and its key have been received correctly,
             // thus sent on the topic 'dispatch.tracking' by the DispatchService
             assertThat(dispatchPreparing).isNotNull();
-            assertThat(key).isEqualTo(dispatchPreparing.orderId().toString());
+            assertThat(key).isNotNull();
 
+            dispatchTrackingKeyRef.set(key);
             dispatchPreparingCounter.incrementAndGet();
         }
 
@@ -117,7 +123,7 @@ class OrderDispatchIntegrationTest {
         log.info("Running Order Dispatch Integration Test");
 
         OrderCreated orderCreated = TestEventData.buildOrderCreatedEvent();
-        String key = orderCreated.orderId().toString();
+        String key = "order-key-456";
 
         send(ORDER_CREATED_TOPIC, key, orderCreated);
 
@@ -125,6 +131,9 @@ class OrderDispatchIntegrationTest {
                 .untilAsserted(() -> assertThat(testListeners.dispatchPreparingCounter.get()).isEqualTo(1));
         await().atMost(1, TimeUnit.SECONDS).pollDelay(100, TimeUnit.MILLISECONDS)
                 .untilAsserted(() -> assertThat(testListeners.orderDispatchedCounter.get()).isEqualTo(1));
+
+        assertThat(testListeners.dispatchTrackingKeyRef.get()).isEqualTo(key);
+        assertThat(testListeners.orderDispatchedKeyRef.get()).isEqualTo(key);
 
     }
 
