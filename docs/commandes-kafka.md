@@ -272,7 +272,7 @@ aucun message n'a été relu ni perdu.
 ## 4. `kafka-console-producer` : envoyer un message avec sa clé
 
 **Le producer en ligne de commande lit une ligne, la découpe en clé et en valeur, et l'envoie sur le
-topic.** Kafka choisit alors la partition à partir de la clé.
+topic.** C'est lui qui choisit la partition, à partir de la clé.
 
 ```
 echo '456|{"orderId":"45600000-0000-0000-0000-000000000001","item":"order-1-key-456"}' \
@@ -315,10 +315,10 @@ Received message: partition: 4, key: 456, payload: OrderCreated[orderId=45600000
 
 ### Quelle partition pour quelle clé ?
 
-Kafka calcule la partition à partir de la clé (l'algorithme *murmur2*) et du nombre de partitions,
+Le producer calcule la partition à partir de la clé (l'algorithme *murmur2*) et du nombre de partitions,
 jamais des messages déjà présents. Avec 5 partitions :
 
-| Clé envoyée avec l'order | Partition choisie par Kafka | Instance de Dispatch qui lit l'order |
+| Clé envoyée avec l'order | Partition choisie par le producer | Instance de Dispatch qui lit l'order |
 |---|---|---|
 | `456` | 4 | Dispatch2 — partitions 3, 4 |
 | `789` | 2 | Dispatch1 — partitions 0, 1, 2 |
