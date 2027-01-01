@@ -1,8 +1,16 @@
 # Comprendre le test d’intégration Kafka de Dispatch — synthèse H4
 
-Section 7 · chapitre 36 · H4 ([issue Dispatch #10](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/issues/10)) · branche étudiée `09-consumer-groups-sb420` à `692ce48`.
+- **Section du cours :** Section 7, chapitre 36
+- **Ticket :** H4, [Dispatch #10](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/issues/10)
+- **Branche :** `09-consumer-groups-sb420`, commit [`692ce48`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/commit/692ce489984f092eeedd49e95cbdb2f3eb5862f3)
+- **Code :** [le test](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/blob/692ce489984f092eeedd49e95cbdb2f3eb5862f3/src/test/java/dev/lydtech/dispatch/integration/OrderDispatchIntegrationTest.java)
 
-`OrderDispatchIntegrationTest` démarre l’application Dispatch et un broker Kafka embarqué. Il publie une commande et vérifie que les deux listeners du test observent chacun un message en sortie. [Code du test](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/blob/692ce489984f092eeedd49e95cbdb2f3eb5862f3/src/test/java/dev/lydtech/dispatch/integration/OrderDispatchIntegrationTest.java)
+> [!NOTE]
+> **Cette note explique le test de la branche `09-consumer-groups-sb420`.**
+> Depuis la branche `10-keys-sb421`, le test envoie aussi une clé et vérifie qu'elle revient
+> inchangée : voir la [section 5 de la note sur les clés](comprendre-les-cles-et-l-ordre.md#5-le-test-vérifie-t-il-la-clé-).
+
+`OrderDispatchIntegrationTest` démarre l’application Dispatch et un broker Kafka embarqué. Il publie une commande et vérifie que les deux listeners du test observent chacun un message en sortie.
 
 ## 1. Le trajet d’une commande
 

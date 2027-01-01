@@ -1,6 +1,14 @@
 # Comprendre le test d'intégration `OrderDispatchIntegrationTest`
 
-H4 ([Dispatch #10](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/issues/10)) · branche `09-consumer-groups-sb420` au commit `692ce48` · [le code du test](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/blob/692ce489984f092eeedd49e95cbdb2f3eb5862f3/src/test/java/dev/lydtech/dispatch/integration/OrderDispatchIntegrationTest.java) · [`application-test.properties`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/blob/692ce489984f092eeedd49e95cbdb2f3eb5862f3/src/test/resources/application-test.properties)
+- **Section du cours :** Section 7, chapitre 36
+- **Ticket :** H4, [Dispatch #10](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/issues/10)
+- **Branche :** `09-consumer-groups-sb420`, commit [`692ce48`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/commit/692ce489984f092eeedd49e95cbdb2f3eb5862f3)
+- **Code :** [le test](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/blob/692ce489984f092eeedd49e95cbdb2f3eb5862f3/src/test/java/dev/lydtech/dispatch/integration/OrderDispatchIntegrationTest.java) · [`application-test.properties`](https://github.com/PierreSQS/jt-introduction-to-kafka-with-spring-boot/blob/692ce489984f092eeedd49e95cbdb2f3eb5862f3/src/test/resources/application-test.properties)
+
+> [!NOTE]
+> **Cette note explique le test de la branche `09-consumer-groups-sb420`.**
+> Depuis la branche `10-keys-sb421`, le test envoie aussi une clé et vérifie qu'elle revient
+> inchangée : voir la [section 5 de la note sur les clés](comprendre-les-cles-et-l-ordre.md#5-le-test-vérifie-t-il-la-clé-).
 
 ## 1. Les schémas
 
