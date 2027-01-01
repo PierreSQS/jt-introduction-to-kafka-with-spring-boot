@@ -296,6 +296,23 @@ echo '456|{"orderId":"45600000-0000-0000-0000-000000000001","item":"order-1-key-
 | Windows, Kafka 3.5.1 | `--property` ; `--reader-property` n'existe pas encore |
 
 > [!TIP]
+> **Avec les outils Windows, `|` ne passe pas : prendre `#`**
+>
+> Le `.bat` transmet ses options à un autre `.bat` : cmd relit la ligne, prend le `|` pour un pipe
+> et répond `Syntaxfehler.`, même entre quotes. Le `#` n'a pas de sens pour cmd et passe tel quel :
+>
+> ```
+> echo '456#{"orderId":"45600000-0000-0000-0000-000000000001","item":"order-1-key-456"}' \
+>   | /c/kafka_2.12-3.5.1/bin/windows/kafka-console-producer.bat \
+>     --bootstrap-server localhost:9092 \
+>     --topic order.created \
+>     --property parse.key=true \
+>     --property key.separator=#
+> ```
+>
+> Le `|` de `echo … |` ne gêne pas : c'est Git Bash qui le lit, pas cmd.
+
+> [!TIP]
 > **Pourquoi `|` comme séparateur ?**
 >
 > Le séparateur par défaut est une tabulation, difficile à taper dans un `echo`. `:` marcherait
