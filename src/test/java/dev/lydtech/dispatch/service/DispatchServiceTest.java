@@ -21,7 +21,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * Modified by Pierrot on 30-12-2026
+ * Modified by Pierrot on 02-01-2027
  */
 class DispatchServiceTest {
 
@@ -42,11 +42,13 @@ class DispatchServiceTest {
 
 		String key = orderCreated.orderId().toString();
 
-		// Mock the KafkaTemplate's send method to return a completed future when sending to the DispatchTracking topic.
+		// Mock the KafkaTemplate's send method to return a completed future when sending the DispatchPreparing
+		// event to the 'dispatch.tracking' topic.
 		given(producerMock.send(eq(DispatchService.DISPATCH_TRACKING_TOPIC), eq(key), any(DispatchPreparing.class)))
 				.willReturn(mock(CompletableFuture.class));
 
-		// Mock the KafkaTemplate's send method to return a completed future when sending to the OrderDispatched topic.
+		// Mock the KafkaTemplate's send method to return a completed future when sending the OrderDispatched
+		// event to the 'order.dispatched' topic.
 		given(producerMock.send(eq(DispatchService.ORDER_DISPATCHED_TOPIC), eq(key), any(OrderDispatched.class)))
 				.willReturn(mock(CompletableFuture.class));
 
